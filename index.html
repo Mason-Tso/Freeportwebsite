@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Freeport Markets - Trade Like a Hedge Fund</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;0,9..40,900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080808;
+      --green: #1DCC6A;
+      --green-dim: rgba(29,204,106,0.12);
+      --border: rgba(255,255,255,0.07);
+      --muted: rgba(255,255,255,0.42);
+      --ph-top: #2A2A2C;
+      --ph-bot: #0F0F11;
+    }
+
+    html { scroll-behavior: smooth; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(29,204,106,0.3); border-radius: 5px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(29,204,106,0.6); }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg); color: #fff;
+      overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+      height: 64px; padding: 0 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: transparent;
+      transition: background 0.5s, box-shadow 0.4s;
+    }
+
+    nav.scrolled {
+      background: rgba(8,8,8,0.82);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    .nav-logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+    .nav-logo img { height: 28px; display: block; filter: brightness(0) invert(1); }
+    .nav-name { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: -0.025em; }
+
+    .nav-right { display: flex; gap: 8px; }
+
+    .nbadge {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 13px; border-radius: 9px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+      color: #fff; text-decoration: none; white-space: nowrap; transition: all 0.2s;
+    }
+    .nbadge:hover { background: rgba(255,255,255,0.14); transform: translateY(-1px); }
+    .nbadge svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .nbadge-txt { display: flex; flex-direction: column; }
+    .nbadge-txt .s { font-size: 8px; opacity: 0.5; line-height: 1; margin-bottom: 1.5px; font-weight: 400; }
+    .nbadge-txt .b { font-size: 12px; font-weight: 700; line-height: 1; letter-spacing: -0.01em; }
+
+    /* ===== HERO ===== */
+    .hero {
+      position: relative; height: 100vh; min-height: 700px;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      background-image: url('background.png');
+      background-size: cover; background-position: center; background-attachment: fixed;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: ''; position: absolute; inset: 0; z-index: 0;
+      background: linear-gradient(to bottom,
+        rgba(8,8,8,0.04) 0%, rgba(8,8,8,0.02) 20%,
+        rgba(8,8,8,0.18) 58%, rgba(8,8,8,0.92) 88%, rgba(8,8,8,1) 100%
+      );
+    }
+
+    .bubbles { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+    .bubble {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle at 33% 33%, rgba(29,204,106,0.16), transparent 70%);
+      border: 1px solid rgba(29,204,106,0.09);
+      animation: rise linear infinite;
+    }
+
+    @keyframes rise {
+      0%   { transform: translateY(110vh) scale(0); opacity: 0; }
+      7%   { opacity: 0.7; }
+      90%  { opacity: 0.14; }
+      100% { transform: translateY(-120px) scale(1); opacity: 0; }
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 900px; padding: 0 24px; }
+
+    .h-a1 { animation: heroUp 0.9s 0.15s both cubic-bezier(0.16,1,0.3,1); }
+    .h-a2 { animation: heroUp 0.9s 0.3s  both cubic-bezier(0.16,1,0.3,1); }
+    .h-a3 { animation: heroUp 0.9s 0.48s both cubic-bezier(0.16,1,0.3,1); }
+    .h-a4 { animation: heroUp 0.9s 0.62s both cubic-bezier(0.16,1,0.3,1); }
+    .h-a5 { animation: heroUp 0.9s 0.76s both cubic-bezier(0.16,1,0.3,1); }
+
+    @keyframes heroUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-badges { display: flex; gap: 9px; justify-content: center; margin-bottom: 28px; }
+
+    .badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 100px; font-size: 12px; font-weight: 700; }
+    .badge-yc { background: #FF6600; color: #fff; }
+    .badge-yc img { height: 14px; display: block; }
+    .badge-alliance { background: rgba(255,255,255,0.11); border: 1px solid rgba(255,255,255,0.2); color: #fff; backdrop-filter: blur(10px); }
+    .badge-alliance img { height: 14px; display: block; border-radius: 3px; }
+
+    .hero-title {
+      font-size: clamp(50px, 9vw, 100px); font-weight: 900;
+      line-height: 1.0; letter-spacing: -0.05em; margin-bottom: 18px;
+      color: #fff; text-shadow: 0 4px 60px rgba(0,0,0,0.3);
+      overflow: visible;
+    }
+
+    .hero-title .accent {
+      color: #fff;
+    }
+
+    .hero-sub { font-size: clamp(16px, 2vw, 23px); font-weight: 400; color: rgba(255,255,255,0.68); margin-bottom: 16px; letter-spacing: -0.01em; }
+
+    .hero-tags {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      flex-wrap: wrap; margin-bottom: 40px;
+    }
+
+    .hero-tag { padding: 5px 13px; border-radius: 100px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: rgba(255,255,255,0.58); }
+    .tag-sep { color: var(--green); font-size: 16px; line-height: 0; }
+
+    .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    /* Hero store buttons — frosted glass transparent style */
+    .hero-btn {
+      display: flex; align-items: center; gap: 13px;
+      padding: 13px 24px; border-radius: 14px; text-decoration: none;
+      min-width: 196px; font-family: 'DM Sans', sans-serif; color: #fff;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.22);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      transition: background 0.22s ease, border-color 0.22s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      will-change: transform;
+    }
+
+    .hero-btn:hover {
+      background: rgba(255,255,255,0.18);
+      border-color: rgba(255,255,255,0.38);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    }
+
+    .hero-btn svg { width: 24px; height: 24px; flex-shrink: 0; }
+    .hero-btn-txt { text-align: left; }
+    .hero-btn-txt .s { display: block; font-size: 10px; font-weight: 400; opacity: 0.58; line-height: 1; margin-bottom: 3px; }
+    .hero-btn-txt .b { display: block; font-size: 16px; font-weight: 800; line-height: 1; letter-spacing: -0.01em; }
+
+    /* ===== SITE BODY ===== */
+    .site-body { position: relative; z-index: 2; background: var(--bg); }
+
+    /* ===== SCROLL REVEALS ===== */
+    .reveal {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity 0.75s cubic-bezier(0.16,1,0.3,1), transform 0.75s cubic-bezier(0.16,1,0.3,1);
+    }
+    .reveal.d1 { transition-delay: 0.08s; }
+    .reveal.d2 { transition-delay: 0.18s; }
+    .reveal.d3 { transition-delay: 0.28s; }
+    .reveal.in { opacity: 1 !important; transform: translateY(0) !important; }
+
+    /* Slide in from sides for phones/text */
+    .slide-left  { opacity: 0; transform: translateX(-48px); transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1); }
+    .slide-right { opacity: 0; transform: translateX(48px);  transition: opacity 0.9s 0.12s cubic-bezier(0.16,1,0.3,1), transform 0.9s 0.12s cubic-bezier(0.16,1,0.3,1); }
+    .slide-left.in  { opacity: 1; transform: translateX(0); }
+    .slide-right.in { opacity: 1; transform: translateX(0); }
+
+    /* ===== PHONE FRAME (full size) ===== */
+    .pf { position: relative; width: 260px; margin: 0 auto; transition: transform 0.12s ease; will-change: transform; }
+
+    .pf-float { animation: phoneFloat 7s ease-in-out infinite; }
+    @keyframes phoneFloat {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-12px); }
+    }
+
+    .pf-shell {
+      background: linear-gradient(148deg, var(--ph-top) 0%, var(--ph-bot) 100%);
+      border-radius: 46px; padding: 7px;
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.1),
+        inset 0 0 0 2px rgba(0,0,0,0.8),
+        0 0 0 1px rgba(0,0,0,0.9),
+        0 40px 90px rgba(0,0,0,0.7);
+      transition: box-shadow 0.4s;
+    }
+
+    .pf:hover .pf-shell {
+      box-shadow:
+        inset 0 0 0 1px rgba(29,204,106,0.18),
+        inset 0 0 0 2px rgba(0,0,0,0.8),
+        0 0 0 1px rgba(0,0,0,0.9),
+        0 50px 100px rgba(0,0,0,0.75),
+        0 0 60px rgba(29,204,106,0.09);
+    }
+
+    .pf-shell::before { content: ''; position: absolute; left: -3px; top: 96px; width: 3px; height: 32px; background: var(--ph-top); border-radius: 3px 0 0 3px; }
+    .pf-shell::after  { content: ''; position: absolute; right: -3px; top: 120px; width: 3px; height: 56px; background: var(--ph-top); border-radius: 0 3px 3px 0; }
+
+    .pf-screen { border-radius: 39px; overflow: hidden; background: #000; position: relative; }
+    .pf-island { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 78px; height: 22px; background: #000; border-radius: 12px; z-index: 10; }
+    .pf-img { display: block; width: 100%; }
+
+    /* ===== MINI PHONE FRAME (for feature cards) ===== */
+    .mini-pf { width: 130px; margin: 0 auto; }
+
+    .mini-pf-shell {
+      background: linear-gradient(148deg, #2C2C2E, #111113);
+      border-radius: 28px; padding: 5px;
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.1),
+        inset 0 0 0 1.5px rgba(0,0,0,0.8),
+        0 0 0 1px rgba(0,0,0,0.9),
+        0 18px 45px rgba(0,0,0,0.65);
+      transition: box-shadow 0.35s;
+    }
+
+    .feat-card:hover .mini-pf-shell {
+      box-shadow:
+        inset 0 0 0 1px rgba(29,204,106,0.2),
+        inset 0 0 0 1.5px rgba(0,0,0,0.8),
+        0 0 0 1px rgba(0,0,0,0.9),
+        0 24px 55px rgba(0,0,0,0.7),
+        0 0 40px rgba(29,204,106,0.1);
+    }
+
+    .mini-pf-screen { border-radius: 22px; overflow: hidden; background: #000; position: relative; }
+    .mini-pf-island { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); width: 48px; height: 13px; background: #000; border-radius: 7px; z-index: 10; }
+    .mini-pf-img { display: block; width: 100%; }
+
+    /* ===== SHARED TEXT ===== */
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); display: block; margin-bottom: 14px; }
+    .s-h { font-size: clamp(28px, 3vw, 46px); font-weight: 800; line-height: 1.08; letter-spacing: -0.04em; color: #fff; margin-bottom: 16px; }
+    .s-p { font-size: 16px; line-height: 1.8; color: var(--muted); margin-bottom: 26px; }
+
+    .feat-list { display: flex; flex-direction: column; gap: 10px; }
+    .feat { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: rgba(255,255,255,0.63); font-weight: 500; line-height: 1.5; opacity: 0; transform: translateX(-14px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .feat-ic { width: 20px; height: 20px; border-radius: 6px; background: var(--green-dim); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+    .feat-ic svg { width: 10px; height: 10px; color: var(--green); }
+
+    .slide-chip { display: inline-block; padding: 5px 12px; border-radius: 100px; background: var(--green-dim); border: 1px solid rgba(29,204,106,0.2); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); margin-bottom: 16px; }
+
+    /* ===== CAROUSEL ===== */
+    .car-section { padding: 116px 0 72px; border-top: 1px solid var(--border); }
+
+    /* overflow-x: clip clips the carousel horizontally without clipping vertical float */
+    .car-viewport { overflow-x: clip; overflow-y: visible; }
+    .car-track { display: flex; transition: transform 0.75s cubic-bezier(0.25,1,0.5,1); will-change: transform; }
+    .car-track.at-1 { transform: translateX(-100%); }
+
+    /* Slide scale effect: inactive slide dims + shrinks slightly */
+    .car-slide { transition: opacity 0.5s ease, transform 0.5s ease; }
+    .car-track.at-1 .car-slide:first-child { opacity: 0.4; transform: scale(0.97); }
+    .car-track:not(.at-1) .car-slide:last-child { opacity: 0.4; transform: scale(0.97); }
+
+    .car-slide { min-width: 100%; padding: 0 80px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    .car-slide.flip { direction: rtl; }
+    .car-slide.flip > * { direction: ltr; }
+
+    .car-slide.gif-only { display: flex; align-items: center; justify-content: center; padding: 40px 80px; }
+    .car-slide.gif-only img { max-width: 480px; width: 100%; border-radius: 20px; box-shadow: 0 40px 100px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06); transition: transform 0.4s, box-shadow 0.4s; }
+    .car-slide.gif-only img:hover { transform: scale(1.02); box-shadow: 0 50px 120px rgba(0,0,0,0.6), 0 0 0 1px rgba(29,204,106,0.12), 0 0 50px rgba(29,204,106,0.07); }
+
+    .car-phone-col { display: flex; justify-content: center; }
+
+    .car-controls { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 48px; }
+
+    .car-arrow { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.06); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.6); cursor: pointer; transition: all 0.22s; }
+    .car-arrow:hover { background: var(--green); border-color: var(--green); color: #040e07; box-shadow: 0 0 20px rgba(29,204,106,0.28); transform: scale(1.08); }
+    .car-arrow svg { width: 17px; height: 17px; }
+
+    .car-dots { display: flex; gap: 8px; }
+    .car-dot { height: 6px; width: 6px; border-radius: 6px; background: rgba(255,255,255,0.18); cursor: pointer; transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+    .car-dot.on { background: var(--green); width: 22px; box-shadow: 0 0 10px rgba(29,204,106,0.45); }
+
+    /* ===== FEATURES ===== */
+    .features-section { padding: 80px 72px; border-top: 1px solid var(--border); }
+
+    .features-hd { text-align: center; margin-bottom: 44px; }
+    .features-hd h2 { font-size: clamp(24px, 3.4vw, 42px); font-weight: 800; color: #fff; letter-spacing: -0.04em; margin-bottom: 8px; }
+    .features-hd p { font-size: 15px; color: var(--muted); }
+
+    .feat-cards { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+
+    .feat-card {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 22px; overflow: hidden; cursor: default;
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), transform 0.6s cubic-bezier(0.16,1,0.3,1), border-color 0.35s, background 0.35s, box-shadow 0.35s;
+    }
+
+    .feat-card.in-card {
+      opacity: 1;
+    }
+
+    .feat-card.in-card:nth-child(1) { transform: rotate(-0.7deg); transition-delay: 0ms; }
+    .feat-card.in-card:nth-child(2) { transform: rotate(-0.25deg); transition-delay: 80ms; }
+    .feat-card.in-card:nth-child(3) { transform: rotate(0.25deg); transition-delay: 160ms; }
+    .feat-card.in-card:nth-child(4) { transform: rotate(0.7deg); transition-delay: 240ms; }
+
+    .feat-card:hover {
+      transform: rotate(0deg) translateY(-10px) scale(1.03) !important;
+      border-color: rgba(29,204,106,0.3);
+      background: rgba(255,255,255,0.05);
+      box-shadow: 0 28px 60px rgba(0,0,0,0.5), 0 0 40px rgba(29,204,106,0.08);
+    }
+
+    .feat-card-inner { padding: 22px 18px 20px; display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; }
+
+    .feat-card-name { font-size: 13px; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
+    .feat-card-desc { font-size: 12px; color: var(--muted); line-height: 1.65; }
+
+    /* ===== STATS ===== */
+    .stats-section { padding: 100px 80px; border-top: 1px solid var(--border); }
+
+    .stats-hd { text-align: center; margin-bottom: 56px; }
+    .stats-hd h2 { font-size: clamp(24px, 3.4vw, 44px); font-weight: 800; color: #fff; letter-spacing: -0.04em; margin-bottom: 10px; }
+    .stats-hd p { font-size: 15px; color: var(--muted); }
+
+    .stats-grid { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: repeat(4,1fr); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+
+    .s-cell {
+      padding: 42px 20px; text-align: center;
+      border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+      position: relative; overflow: hidden; transition: background 0.3s;
+    }
+
+    .s-cell::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(29,204,106,0.06), transparent 70%); opacity: 0; transition: opacity 0.3s; }
+    .s-cell:hover::after { opacity: 1; }
+    .s-cell:nth-child(4n) { border-right: none; }
+    .s-cell:nth-child(n+5) { border-bottom: none; }
+
+    .s-num { font-size: clamp(24px, 2.8vw, 38px); font-weight: 900; color: #fff; letter-spacing: -0.04em; line-height: 1; }
+    .s-lbl { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .s-cell img.logo-img { height: 26px; filter: brightness(0) invert(1); }
+    .backer-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .backer-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
+    .yc-sm { height: 17px; display: block; }
+    .b-name { font-size: 11px; font-weight: 700; color: #fff; }
+    .b-and { font-size: 10px; color: var(--muted); }
+    .alliance-sm { height: 14px; display: block; border-radius: 2px; }
+
+    /* ===== FOOTER ===== */
+    footer { padding: 64px 80px 36px; border-top: 1px solid var(--border); }
+
+    .footer-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 44px; }
+    .footer-brand { display: flex; flex-direction: column; gap: 11px; }
+    .footer-logo-row { display: flex; align-items: center; gap: 9px; }
+    .footer-logo-row img { height: 24px; display: block; filter: brightness(0) invert(1); }
+    .footer-name { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: -0.02em; }
+    .footer-tagline { font-size: 13px; color: var(--muted); }
+
+    .footer-socials { display: flex; gap: 9px; }
+
+    .soc { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.5); text-decoration: none; transition: all 0.22s; }
+    .soc:hover { background: var(--green); border-color: var(--green); color: #040e07; transform: translateY(-3px); box-shadow: 0 8px 22px rgba(29,204,106,0.28); }
+    .soc svg { width: 16px; height: 16px; }
+
+    .footer-bottom { border-top: 1px solid var(--border); padding-top: 22px; display: flex; justify-content: space-between; align-items: center; }
+    .footer-copy { font-size: 12px; color: rgba(255,255,255,0.17); }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a { font-size: 12px; color: rgba(255,255,255,0.18); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--green); }
+  </style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    <img src="logo 1.png" alt="Freeport Markets">
+    <span class="nav-name">Freeport Markets</span>
+  </a>
+  <div class="nav-right">
+    <a href="https://apps.apple.com/us/app/freeport-markets/id6758952978" target="_blank" rel="noopener" class="nbadge">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      <div class="nbadge-txt"><span class="s">Download on the</span><span class="b">App Store</span></div>
+    </a>
+    <a href="https://play.google.com/store/apps/details?id=com.freeportmarkets.app&utm_source=na_Med" target="_blank" rel="noopener" class="nbadge">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.37.2.8.25 1.22.14l12.4-7.16-2.69-2.7-10.93 9.72zm-1.3-21.5c-.12.26-.19.56-.19.9v19.68c0 .34.07.64.19.9l.1.1 11.02-11.02v-.24L1.98 2.16l-.1.1zM20.67 10.66l-2.84-1.64-3.01 3.01 3.01 3.01 2.85-1.65c.82-.47.82-1.25-.01-1.73zM4.4.24L16.8 7.4l-2.69 2.69L3.18.37C3.56.14 4.01.1 4.4.24z"/></svg>
+      <div class="nbadge-txt"><span class="s">Get it on</span><span class="b">Google Play</span></div>
+    </a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="bubbles" id="bubbles"></div>
+  <div class="hero-content">
+    <div class="hero-badges h-a1">
+      <div class="badge badge-yc"><img src="Y_Combinator_logo.svg" alt="YC">Backed by YC</div>
+      <div class="badge badge-alliance"><img src="alliance.jpg" alt="Alliance">Backed by Alliance</div>
+    </div>
+    <h1 class="hero-title h-a2">Freeport<br><span class="accent">Markets</span></h1>
+    <p class="hero-sub h-a3">Trade like a hedge fund</p>
+    <div class="hero-tags h-a4">
+      <span class="hero-tag">Pre-IPO stocks</span>
+      <span class="tag-sep">·</span>
+      <span class="hero-tag">Perpetual trading</span>
+      <span class="tag-sep">·</span>
+      <span class="hero-tag">Trade in seconds</span>
+    </div>
+    <div class="hero-cta h-a5">
+      <a href="https://apps.apple.com/us/app/freeport-markets/id6758952978" target="_blank" rel="noopener" class="hero-btn">
+        <svg viewBox="0 0 24 24" fill="#fff" width="24" height="24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        <div class="hero-btn-txt"><span class="s">Download at</span><span class="b">App Store</span></div>
+      </a>
+      <a href="https://play.google.com/store/apps/details?id=com.freeportmarkets.app&utm_source=na_Med" target="_blank" rel="noopener" class="hero-btn">
+        <!-- Colorful Google Play icon -->
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+          <path d="M4.5 2.5 13.5 12 4.5 21.5C4.2 21.3 4 21 4 20.5v-17c0-.5.2-.8.5-1z" fill="#00C4FF"/>
+          <path d="M13.5 12 4.5 2.5l10.4 6-3 3.5z" fill="#00E676"/>
+          <path d="M13.5 12l-3 3.5 3 2.5 3-2-.5-1.5-2.5-2.5z" fill="#FF3D00"/>
+          <path d="M13.5 12l3-3.5.5-1.5-3-2L10.5 8.5 13.5 12z" fill="#FFD600"/>
+        </svg>
+        <div class="hero-btn-txt"><span class="s">Available at</span><span class="b">Google Play</span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="site-body">
+
+  <!-- SIGNAL + CONTEXT -->
+  <section class="car-section" id="signal">
+    <div class="car-viewport">
+      <div class="car-track" id="signalTrack">
+
+        <div class="car-slide" data-car="signal" data-slide="0">
+          <div class="car-phone-col">
+            <div class="pf pf-float slide-left">
+              <div class="pf-shell">
+                <div class="pf-screen">
+                  <div class="pf-island"></div>
+                  <img class="pf-img" src="signal.png" alt="Signal">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="slide-right">
+            <span class="slide-chip">Signal</span>
+            <h2 class="s-h">AI reads the<br>market so you<br>don't have to</h2>
+            <p class="s-p">Our engine scans thousands of posts from the top financial voices on X and surfaces the signals that actually move prices, in real time.</p>
+            <div class="feat-list">
+              <div class="feat"><div class="feat-ic"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 5 4 8 9 2"/></svg></div>Real-time sentiment from top financial X accounts</div>
+              <div class="feat"><div class="feat-ic"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 5 4 8 9 2"/></svg></div>AI filters noise and surfaces what moves prices</div>
+              <div class="feat"><div class="feat-ic"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 5 4 8 9 2"/></svg></div>Instant alerts for every stock on your watchlist</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="car-slide" data-car="signal" data-slide="1">
+          <div class="car-phone-col">
+            <div class="pf pf-float">
+              <div class="pf-shell">
+                <div class="pf-screen">
+                  <div class="pf-island"></div>
+                  <img class="pf-img" src="signal and context.png" alt="Smart Analyst">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="slide-chip">Context</span>
+            <h2 class="s-h">Smart Analyst</h2>
+            <p class="s-p">Behind every signal is a brief AI analysis that tells you exactly why it matters. No jargon. Just the context you need to decide whether to act, in plain English.</p>
+            <div class="feat-list">
+              <div class="feat"><div class="feat-ic"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 5 4 8 9 2"/></svg></div>AI-generated trade thesis in plain English</div>
+              <div class="feat"><div class="feat-ic"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 5 4 8 9 2"/></svg></div>Smart analysis of the underlying X conversation</div>
+              <div class="feat"><div class="feat-ic"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 5 4 8 9 2"/></svg></div>Linked sources and supporting data in one tap</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div class="car-controls">
+      <button class="car-arrow" data-car="signal" data-dir="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div class="car-dots">
+        <div class="car-dot on" data-car="signal" data-idx="0"></div>
+        <div class="car-dot" data-car="signal" data-idx="1"></div>
+      </div>
+      <button class="car-arrow" data-car="signal" data-dir="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+  </section>
+
+  <!-- PRE-IPO -->
+  <section class="car-section" id="preipo">
+    <div class="car-viewport">
+      <div class="car-track" id="ipoTrack">
+
+        <div class="car-slide flip" data-car="ipo" data-slide="0">
+          <div class="car-phone-col">
+            <div class="pf pf-float slide-left">
+              <div class="pf-shell">
+                <div class="pf-screen">
+                  <div class="pf-island"></div>
+                  <img class="pf-img" src="pre-ipo.png" alt="Pre-IPO">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="slide-right">
+            <span class="slide-chip">Pre-IPO</span>
+            <h2 class="s-h">Get in before<br>the world<br>finds out</h2>
+            <p class="s-p">Access curated pre-IPO deals that used to be locked inside venture firms and family offices. Browse the companies the pros are watching, right from your phone.</p>
+            <div class="feat-list">
+              <div class="feat"><div class="feat-ic"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 5 4 8 9 2"/></svg></div>Hand-picked pre-IPO deal flow from vetted sources</div>
+              <div class="feat"><div class="feat-ic"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 5 4 8 9 2"/></svg></div>Fractional shares so any investor can participate</div>
+              <div class="feat"><div class="feat-ic"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 5 4 8 9 2"/></svg></div>Perpetual contracts with round-the-clock liquidity</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="car-slide gif-only" data-car="ipo" data-slide="1">
+          <img src="pre-ipo gif.gif" alt="Trade Execution">
+        </div>
+
+      </div>
+    </div>
+    <div class="car-controls">
+      <button class="car-arrow" data-car="ipo" data-dir="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div class="car-dots">
+        <div class="car-dot on" data-car="ipo" data-idx="0"></div>
+        <div class="car-dot" data-car="ipo" data-idx="1"></div>
+      </div>
+      <button class="car-arrow" data-car="ipo" data-dir="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-section" id="features">
+    <div class="features-hd reveal">
+      <h2>Everything in one app</h2>
+      <p>Hover to explore what's inside</p>
+    </div>
+
+    <div class="feat-cards" id="featCards">
+      <div class="feat-card">
+        <div class="feat-card-inner">
+          <div class="mini-pf">
+            <div class="mini-pf-shell">
+              <div class="mini-pf-screen">
+                <div class="mini-pf-island"></div>
+                <img class="mini-pf-img" src="top news 1.png" alt="Top News">
+              </div>
+            </div>
+          </div>
+          <div class="feat-card-name">Top News</div>
+          <p class="feat-card-desc">Curated market-moving news filtered to what actually affects your positions.</p>
+        </div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-card-inner">
+          <div class="mini-pf">
+            <div class="mini-pf-shell">
+              <div class="mini-pf-screen">
+                <div class="mini-pf-island"></div>
+                <img class="mini-pf-img" src="earnings and macro 2.png" alt="Earnings">
+              </div>
+            </div>
+          </div>
+          <div class="feat-card-name">Earnings and Macro</div>
+          <p class="feat-card-desc">Never miss a catalyst. Full earnings calendar and macro events with context.</p>
+        </div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-card-inner">
+          <div class="mini-pf">
+            <div class="mini-pf-shell">
+              <div class="mini-pf-screen">
+                <div class="mini-pf-island"></div>
+                <img class="mini-pf-img" src="portfolio 3.png" alt="Portfolio">
+              </div>
+            </div>
+          </div>
+          <div class="feat-card-name">Portfolio</div>
+          <p class="feat-card-desc">Track every position with real-time P&L and institutional-grade analytics.</p>
+        </div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-card-inner">
+          <div class="mini-pf">
+            <div class="mini-pf-shell">
+              <div class="mini-pf-screen">
+                <div class="mini-pf-island"></div>
+                <img class="mini-pf-img" src="rewards 4.png" alt="Rewards">
+              </div>
+            </div>
+          </div>
+          <div class="feat-card-name">Rewards</div>
+          <p class="feat-card-desc">Earn streaks, referral bonuses and early access to exclusive deals.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-section" id="about">
+    <div class="stats-hd reveal">
+      <h2>Built for serious investors</h2>
+      <p>Trusted by thousands of active traders and backed by the best in the business</p>
+    </div>
+    <div class="stats-grid reveal d1" id="statsGrid">
+      <div class="s-cell"><div class="s-num" data-count="2" data-suffix="k+">2k+</div><div class="s-lbl">Active Investors</div></div>
+      <div class="s-cell"><img class="logo-img" src="logo 1.png" alt="Freeport Markets"></div>
+      <div class="s-cell" style="gap:5px">
+        <div class="backer-lbl">Backed by</div>
+        <div class="backer-row">
+          <img class="yc-sm" src="Y_Combinator_logo.svg" alt="YC">
+          <span class="b-name">Combinator</span>
+          <span class="b-and">&amp;</span>
+          <img class="alliance-sm" src="alliance.jpg" alt="Alliance">
+          <span class="b-name">Alliance</span>
+        </div>
+      </div>
+      <div class="s-cell"><div class="s-num" data-count="10" data-suffix="+">10+</div><div class="s-lbl">Corporate Users</div></div>
+      <div class="s-cell"><div class="s-num" data-count="99.9" data-suffix="%">99.9%</div><div class="s-lbl">Secure Uptime</div></div>
+      <div class="s-cell"><div class="s-num" data-count="5" data-suffix="+">5+</div><div class="s-lbl">Curated Strategies</div></div>
+      <div class="s-cell"><div class="s-num" data-prefix="$" data-count="20" data-suffix="M+">$20M+</div><div class="s-lbl">Trades Processed</div></div>
+      <div class="s-cell"><div class="s-num" data-prefix="$" data-count="50" data-suffix="M+">$50M+</div><div class="s-lbl">Capital Connected</div></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo-row">
+          <img src="logo 1.png" alt="Freeport Markets">
+          <span class="footer-name">Freeport Markets</span>
+        </div>
+        <p class="footer-tagline">Trade like a hedge fund</p>
+      </div>
+      <div class="footer-socials">
+        <a href="https://x.com/freeportmarkets" target="_blank" rel="noopener" class="soc" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+        <a href="https://www.instagram.com/freeportmkts/" target="_blank" rel="noopener" class="soc" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+        <a href="https://www.linkedin.com/company/freeportmarkets/posts/?feedView=all" target="_blank" rel="noopener" class="soc" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+        <a href="https://www.tiktok.com/@freeport.markets" target="_blank" rel="noopener" class="soc" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">2025 Freeport Markets. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // Bubbles
+  const bubblesEl = document.getElementById('bubbles');
+  function spawnBubble() {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const sz = Math.random() * 110 + 14, dur = Math.random() * 14 + 8, delay = Math.random() * 4;
+    b.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;animation-duration:${dur}s;animation-delay:${delay}s`;
+    bubblesEl.appendChild(b);
+    setTimeout(() => b.remove(), (dur + delay + 1) * 1000);
+  }
+  for (let i = 0; i < 14; i++) spawnBubble();
+  setInterval(spawnBubble, 700);
+
+  // Nav
+  const nav = document.getElementById('nav');
+  function updateNav() { nav.classList.toggle('scrolled', window.scrollY > window.innerHeight * 0.55); }
+  window.addEventListener('scroll', updateNav, { passive: true });
+  updateNav();
+
+  // General reveal observer (.reveal, .slide-left, .slide-right)
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      // Also stagger any feat-list items inside
+      e.target.querySelectorAll('.feat-list .feat').forEach((f, i) => {
+        setTimeout(() => {
+          f.style.opacity = '1';
+          f.style.transform = 'translateX(0)';
+        }, 120 + i * 90);
+      });
+      obs.unobserve(e.target);
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal, .slide-left, .slide-right').forEach(el => obs.observe(el));
+
+  // Subtle scroll parallax on section headings
+  function onScrollParallax() {
+    const sy = window.scrollY;
+    document.querySelectorAll('.s-h').forEach(el => {
+      const rect = el.getBoundingClientRect();
+      const mid = rect.top + rect.height / 2;
+      const vMid = window.innerHeight / 2;
+      const diff = (mid - vMid) * 0.04;
+      el.style.transform = `translateY(${diff}px)`;
+    });
+  }
+  window.addEventListener('scroll', onScrollParallax, { passive: true });
+
+  // Feature cards stagger
+  const cardsObs = new IntersectionObserver(entries => {
+    if (!entries[0].isIntersecting) return;
+    document.querySelectorAll('.feat-card').forEach((card, i) => {
+      setTimeout(() => card.classList.add('in-card'), i * 90);
+    });
+    cardsObs.disconnect();
+  }, { threshold: 0.1 });
+
+  const fc = document.getElementById('featCards');
+  if (fc) cardsObs.observe(fc);
+
+  // Magnetic hero buttons
+  document.querySelectorAll('.hero-btn').forEach(btn => {
+    btn.addEventListener('mousemove', e => {
+      const r = btn.getBoundingClientRect();
+      const x = (e.clientX - r.left - r.width / 2) * 0.16;
+      const y = (e.clientY - r.top - r.height / 2) * 0.16;
+      btn.style.transform = `translate(${x}px, ${y}px)`;
+    });
+    btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+  });
+
+  // 3D phone tilt on hover
+  document.querySelectorAll('.pf').forEach(phone => {
+    phone.addEventListener('mousemove', e => {
+      const r = phone.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      phone.style.transform = `perspective(900px) rotateY(${x * 12}deg) rotateX(${-y * 12}deg)`;
+    });
+    phone.addEventListener('mouseleave', () => { phone.style.transform = ''; });
+  });
+
+  // Stats counter
+  let statsAnimated = false;
+  const statsObs = new IntersectionObserver(entries => {
+    if (!entries[0].isIntersecting || statsAnimated) return;
+    statsAnimated = true;
+    document.querySelectorAll('.s-num[data-count]').forEach(el => {
+      const target = parseFloat(el.dataset.count);
+      const suffix = el.dataset.suffix || '', prefix = el.dataset.prefix || '';
+      const decimals = target % 1 !== 0 ? 1 : 0;
+      const duration = 1800, start = performance.now();
+      function tick(now) {
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 4);
+        el.textContent = prefix + (eased * target).toFixed(decimals) + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }, { threshold: 0.3 });
+
+  const grid = document.getElementById('statsGrid');
+  if (grid) statsObs.observe(grid);
+
+  // Carousel
+  const cars = {};
+  function initCar(id) {
+    const t = document.getElementById(id + 'Track');
+    if (!t) return;
+    cars[id] = { idx: 0, total: t.querySelectorAll('.car-slide').length };
+  }
+  function goSlide(id, idx) {
+    const c = cars[id]; if (!c) return;
+    c.idx = Math.max(0, Math.min(idx, c.total - 1));
+    document.getElementById(id + 'Track').classList.toggle('at-1', c.idx === 1);
+    document.querySelectorAll(`.car-dot[data-car="${id}"]`).forEach(d => d.classList.toggle('on', parseInt(d.dataset.idx) === c.idx));
+  }
+  initCar('signal'); initCar('ipo');
+
+  document.querySelectorAll('.car-arrow').forEach(btn => {
+    btn.addEventListener('click', () => goSlide(btn.dataset.car, cars[btn.dataset.car].idx + parseInt(btn.dataset.dir)));
+  });
+  document.querySelectorAll('.car-dot').forEach(dot => {
+    dot.addEventListener('click', () => goSlide(dot.dataset.car, parseInt(dot.dataset.idx)));
+  });
+  ['signal','ipo'].forEach(id => {
+    const el = document.getElementById(id + 'Track'); if (!el) return;
+    let sx = 0;
+    el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+    el.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 40) goSlide(id, cars[id].idx + (dx < 0 ? 1 : -1));
+    });
+  });
+</script>
+</body>
+</html>
